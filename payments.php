@@ -10,7 +10,7 @@ $type = $_GET['type'] ?? 'customer';
 if(isset($_POST['save_payment'])){
 
     $invoice_id = (int)$_POST['invoice_id'];
-    $amounts = $_POST['amounts'];
+    $amounts = isset($_POST['amounts']) && is_array($_POST['amounts']) ? $_POST['amounts'] : [];
     $total_amount = 0;
     $remarks = $db->escape($_POST['remarks']);
     $payment_date = $_POST['payment_date'];
@@ -41,12 +41,12 @@ if(isset($_POST['save_payment'])){
 
     /* VALIDATION */
     foreach($amounts as $amt){
-        $total_amount += round((float)$amt);
+        $total_amount += round((float)$amt, 2);
     }
 
     if($total_amount <= 0){
         $session->msg('d','Invalid Amount');
-        redirect('payments.php');
+        redirect('payments.php?type='.$type);
     }
 
     /* =========================================================
@@ -170,7 +170,7 @@ if(isset($_POST['save_payment'])){
 
     /* INSERT PAYMENTS */
     foreach($amounts as $mode => $amt){
-        $amt = round((float)$amt);
+        $amt = round((float)$amt, 2);
         if($amt <= 0) continue;
 
         if($type == 'customer'){
@@ -225,7 +225,7 @@ if(isset($_POST['save_payment'])){
     }
 
     $session->msg('s','Payment Added Successfully');
-    redirect('payments.php');
+    redirect('payments.php?type='.$type);
 }
 
 /* ================= FETCH INVOICES ================= */
@@ -641,7 +641,7 @@ foreach($payments as $d){
         <h5 class="modal-title" style="margin:0; font-weight:600; font-size:15px;">Add Payment</h5>
       </div>
 
-      <form method="post">
+      <form method="post" action="payments.php?type=<?= htmlspecialchars($type); ?>">
         <div class="modal-body" style="padding: 12px 15px;">
           <input type="hidden" name="invoice_id" id="invoice_id">
 
@@ -678,12 +678,12 @@ foreach($payments as $d){
                   <div class="payment-mode-item">
                     <div style="flex: 1;">
                       <label>
-                        <input type="checkbox" class="pay-check" data-target="mode_<?= $mode['id']; ?>" value="<?= $mode['mode_name']; ?>">
+                        <input type="checkbox" class="pay-check" data-target="mode_<?= $mode['id']; ?>" value="<?= htmlspecialchars($mode['mode_name']); ?>">
                         <?= strtoupper($mode['mode_name']); ?>
                       </label>
                     </div>
                     <div style="width: 85px;">
-                      <input type="number" step="0.01" min="0" value="" name="amounts[<?= $mode['mode_name']; ?>]" id="mode_<?= $mode['id']; ?>" class="form-control input-sm" style="height:26px; padding:2px 6px; font-size:12px;" placeholder="0.00" disabled>
+                      <input type="number" step="0.01" min="0" value="" name="amounts[<?= htmlspecialchars($mode['mode_name']); ?>]" id="mode_<?= $mode['id']; ?>" class="form-control input-sm pay-amount-input" style="height:26px; padding:2px 6px; font-size:12px;" placeholder="0.00" disabled>
                     </div>
                   </div>
                 </div>
@@ -727,11 +727,21 @@ function setPaymentData(id, invoice, customer, due){
     document.getElementById('invoice_no').value = invoice;
     document.getElementById('customer_name').value = customer;
     document.getElementById('due_amount').value = due;
+
+    // Reset all payment mode checkboxes and inputs when modal opens
+    document.querySelectorAll('#paymentModal .pay-check').forEach(function(cb){
+        cb.checked = false;
+    });
+    document.querySelectorAll('#paymentModal .pay-amount-input').forEach(function(inp){
+        inp.value = "";
+        inp.disabled = true;
+    });
 }
 
-document.querySelectorAll('.pay-check').forEach(function(check){
+document.querySelectorAll('#paymentModal .pay-check').forEach(function(check){
     check.addEventListener('change', function(){
-        let target = document.getElementById(this.dataset.target);
+        let container = this.closest('.payment-mode-item');
+        let target = container.querySelector('.pay-amount-input');
         if(this.checked){
             let due = parseFloat(document.getElementById('due_amount').value) || 0;
             target.disabled = false;
