@@ -204,7 +204,7 @@ if (isset($_POST['save_grn']) || isset($_POST['update_grn'])) {
         if(strtoupper($p['mode']) != 'ADVANCE'){
           $mode   = $p['mode'];
           $amount = $p['amount'];
-          $utr    = $p['utr'] ?? '';
+          $utr    = strtoupper(trim($p['utr'] ?? ''));
 
           $db->query("
             INSERT INTO supplier_payment (ledger_id, supplier_id, payment_date, payment_amount, payment_mode, reference_no, created_at)
@@ -528,7 +528,7 @@ Swal.fire({ icon: 'success', title: 'Success', text: 'GRN Updated Successfully',
                 </div>
                 <div style="display:flex; gap:6px;">
                   <input type="number" step="any" min="0" class="form-control grn-input-custom pay-amount" style="display:none; width:85px;" data-mode="<?= $pm['mode_name']; ?>" placeholder="Amount">
-                  <input type="text" class="form-control grn-input-custom pay-utr" style="display:none; width:95px;" data-mode="<?= $pm['mode_name']; ?>" placeholder="UTR No">
+                  <input type="text" class="form-control grn-input-custom pay-utr" style="display:none; width:95px; text-transform:uppercase;" oninput="this.value = this.value.toUpperCase()" data-mode="<?= $pm['mode_name']; ?>" placeholder="UTR No">
                 </div>
               </div>
             <?php } ?>
@@ -746,7 +746,7 @@ function collectPayments(){
       let amountInput = document.querySelector('.pay-amount[data-mode="' + mode + '"]');
       let amount = parseFloat(amountInput.value) || 0;
       let utrInput = document.querySelector('.pay-utr[data-mode="' + mode + '"]');
-      let utr = utrInput ? utrInput.value : '';
+      let utr = utrInput ? utrInput.value.trim().toUpperCase() : '';
 
       if(amount > 0){
         payments.push({ mode: mode, amount: amount, utr: utr });
