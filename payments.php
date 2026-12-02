@@ -12,7 +12,7 @@ if(isset($_POST['save_payment'])){
     $invoice_id = (int)$_POST['invoice_id'];
     $amounts = isset($_POST['amounts']) && is_array($_POST['amounts']) ? $_POST['amounts'] : [];
     $total_amount = 0;
-    $remarks = $db->escape($_POST['remarks']);
+    $remarks = strtoupper(trim($db->escape($_POST['remarks'])));
     $payment_date = $_POST['payment_date'];
     
     $formats = ['d/M/Y', 'd-m-Y', 'Y-m-d'];
@@ -695,7 +695,7 @@ foreach($payments as $d){
           <!-- Bottom Remarks & Action Row -->
           <div class="row" style="margin-left:-5px; margin-right:-5px;">
             <div class="col-xs-8" style="padding:0 5px;">
-              <input type="text" name="remarks" class="form-control input-sm" style="height:32px; font-size:12px;" placeholder="Remarks / Ref No">
+              <input type="text" name="remarks" class="form-control input-sm" style="height:32px; font-size:12px; text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()" placeholder="Remarks / Ref No">
             </div>
 
             <div class="col-xs-4" style="padding:0 5px;">
