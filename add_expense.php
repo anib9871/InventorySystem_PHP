@@ -31,7 +31,7 @@ if(isset($_POST['add_expense'])){
     $description  = $db->escape($_POST['description']);
     $amount       = (float)$_POST['amount'];
     $payment_mode = $db->escape($_POST['payment_mode']);
-    $reference_no = $db->escape($_POST['reference_no']);
+    $reference_no = strtoupper(trim($db->escape($_POST['reference_no'])));
 
     $sql = "INSERT INTO expenses (expense_date, category_id, description, amount, payment_mode, reference_no, center_id, created_by) 
             VALUES ('{$expense_date}', '{$category_id}', '{$description}', '{$amount}', '{$payment_mode}', '{$reference_no}', '{$center_id}', '{$user_id}')";
@@ -54,7 +54,7 @@ if(isset($_POST['update_expense'])){
     $description  = $db->escape($_POST['description']);
     $amount       = (float)$_POST['amount'];
     $payment_mode = $db->escape($_POST['payment_mode']);
-    $reference_no = $db->escape($_POST['reference_no']);
+    $reference_no = strtoupper(trim($db->escape($_POST['reference_no'])));
 
     $sql = "UPDATE expenses SET 
             expense_date = '{$expense_date}', 
@@ -195,7 +195,7 @@ include_once('layouts/header.php');
 
                     <div class="form-group">
                         <label>Reference No.</label>
-                        <input type="text" class="form-control" name="reference_no" value="<?= !empty($edit_data) ? htmlspecialchars($edit_data['reference_no']) : '' ?>" placeholder="Ref...">
+                       <input type="text" class="form-control" name="reference_no" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()" value="<?= !empty($edit_data) ? htmlspecialchars($edit_data['reference_no']) : '' ?>" placeholder="Ref...">
                     </div>
 
                     <div class="form-group" style="margin-top: 20px;">
