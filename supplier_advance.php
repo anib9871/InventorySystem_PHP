@@ -17,7 +17,7 @@ if(isset($_POST['save_advance'])){
   $supplier_id = (int)$_POST['supplier_id'];
   $amount = (float)$_POST['amount'];
   $mode = $db->escape($_POST['payment_mode']);
-  $ref = $db->escape($_POST['reference_no']);
+  $ref = strtoupper(trim($db->escape($_POST['reference_no'])));
   $payment_date = $_POST['payment_date'];
 
   $formats = ['d/M/Y','d-m-Y','Y-m-d'];
@@ -100,7 +100,7 @@ if(isset($_POST['update_advance'])){
   $supplier_id = (int)$_POST['supplier_id'];
   $amount = (float)$_POST['amount'];
   $mode = $db->escape($_POST['payment_mode']);
-  $ref = $db->escape($_POST['reference_no']);
+  $ref = strtoupper(trim($db->escape($_POST['reference_no'])));
   $payment_date = $_POST['payment_date'];
 
   $formats = ['d/M/Y','d-m-Y','Y-m-d'];
@@ -460,8 +460,9 @@ textarea.form-control {
 
                         <div class="col-md-4 form-group-compact">
                             <label>Reference No</label>
-                            <input type="text" name="reference_no" class="form-control"
-                                   placeholder="Transaction/Cheque/Ref ID..." value="<?= $edit_data['reference_no'] ?? ''; ?>">
+                            <input type="text" name="reference_no" class="form-control" style="text-transform: uppercase;"
+                            oninput="this.value = this.value.toUpperCase()"
+                            placeholder="Transaction/Cheque/Ref ID..." value="<?= $edit_data['reference_no'] ?? ''; ?>">
                         </div>
 
                         <div class="col-md-4 form-group-compact">
