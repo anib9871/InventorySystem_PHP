@@ -593,7 +593,7 @@ if(isset($_POST['save_invoice'])){
                 if($amt > 0){
                     $pm = find_by_id('payment_mode_master', $mode_id);
                     $mode_name = $pm['mode_name'];
-                    $utr = $_POST['utr_no'][$mode_id] ?? '';
+                    $utr = strtoupper(trim($_POST['utr_no'][$mode_id] ?? ''));
 
                     $db->query("
                     INSERT INTO payments
@@ -1179,7 +1179,7 @@ body {
               <td width="150" style="padding: 4px 2px;">
                 <input type="number" step="0.01" min="0" name="payment_amount[<?=$pm['id'];?>]" class="form-control payAmt text-right" disabled data-mode="<?=$pm['id'];?>" value="0" style="height: 26px !important; font-size: 11.5px; margin-bottom: 2px;">
                 <?php if(strtolower($pm['mode_name']) != 'cash'): ?>
-                <input type="text" name="utr_no[<?=$pm['id'];?>]" class="form-control utrField" placeholder="Ref / UTR" disabled data-mode="<?=$pm['id'];?>" style="height: 24px !important; font-size: 11px;">
+               <input type="text" name="utr_no[<?=$pm['id'];?>]" class="form-control utrField" placeholder="Ref / UTR" disabled data-mode="<?=$pm['id'];?>" oninput="this.value = this.value.toUpperCase()" style="height: 24px !important; font-size: 11px; text-transform: uppercase;">
                 <?php endif; ?>
               </td>
             </tr>
